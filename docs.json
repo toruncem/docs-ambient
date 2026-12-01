@@ -276,5 +276,19 @@
       "label": "Use on Web",
       "href": "https://ambient.commure.com/"
     }
-  }
+  },
+  "redirects": [
+    {
+      "source": "/commure-ambient/advanced/untitled-page",
+      "destination": "/commure-ambient/advanced/assistant-note-editing"
+    },
+    {
+      "source": "/advanced/macros",
+      "destination": "/ai_studio/macros"
+    },
+    {
+      "source": "/basics/transfer_note",
+      "destination": "/copy-and-paste"
+    }
+  ]
 }
