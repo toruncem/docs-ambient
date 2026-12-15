@@ -21,7 +21,7 @@ Commure Ambient connects to Oracle Health (Cerner) through a server-to-server AP
 4. Commure Ambient sends each mapped note section to the encounter linked to that visit.
 5. The provider opens the note in PowerChart, reviews and edits the draft text, and signs.
 
-Commure Ambient never writes to a signed note. Providers sign in Oracle Health, not in Commure Ambient.
+Providers sign in Oracle Health, not in Commure Ambient.
 
 ## Where the Note Lands
 
@@ -56,7 +56,7 @@ Your health system decides which components its providers use, and it can rename
 What happens on a second send depends on the visit and the workflow:
 
 - **Dynamic Documentation, clinic and ED visits:** the new text is added below the text already in that component.
-- **Dynamic Documentation, inpatient census visits:** a new send replaces the text Commure Ambient wrote earlier, so each section holds the latest recording for that day instead of stacking copies.
+- **Dynamic Documentation, inpatient census visits:** a new send replaces the section's text instead of adding below it, so each section holds the latest recording for that day.
 - **Chief Complaint:** always replaced, because Oracle Health stores it as short plain text.
 - **A component that exists but returns no text:** replaced.
 - **PowerNote:** each send posts a new result, and the PowerNote template shows the latest one.
