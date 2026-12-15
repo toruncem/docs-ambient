@@ -1,48 +1,80 @@
 ---
 title: "Oracle Health (Cerner) Integration"
-description: "Record from your Oracle Health schedule and send each note section to the patient's encounter."
+description: "Record from your Oracle Health patient lists and send a draft note into PowerChart for the provider to sign."
 ---
 
-Commure Ambient connects to Oracle Health (Cerner) through an API. Oracle Health appointments show up in the **Visits** tab, and the finished note writes back to the patient's encounter when the provider clicks **EHR**. It follows the [appointment-based integration](/appointment-based-integration) workflow.
+Commure Ambient connects to Oracle Health (Cerner) through a server-to-server API. Oracle Health appointments and patient lists show up in the **Visits** tab. When the provider clicks **EHR**, each note section lands in the encounter as draft text. The provider reviews it and signs in PowerChart. It follows the [appointment-based integration](/appointment-based-integration) workflow.
+
+## Supported Oracle Health Systems
+
+| System | Support |
+| :-- | :-- |
+| Oracle Health Millennium | Supported |
+| Oracle Health Millennium through Community Works | Supported. The host organization sets up the integration on its instance. |
+| Cerner Soarian | Not supported |
 
 ## How It Works
 
-1. Commure Ambient imports appointments from Oracle Health into the **Visits** tab.
-2. The provider records the visit from that appointment.
+1. Commure Ambient imports appointments and patient lists from Oracle Health into the **Visits** tab.
+2. The provider records the visit from that patient.
 3. The provider reviews the note in Commure Ambient and clicks **EHR**.
-4. Commure Ambient sends each mapped note section to the encounter linked to that appointment.
-5. The provider opens the encounter in Oracle Health to review the note.
+4. Commure Ambient sends each mapped note section to the encounter linked to that visit.
+5. The provider opens the note in PowerChart, reviews and edits the draft text, and signs.
+
+Commure Ambient never writes to a signed note. Providers sign in Oracle Health, not in Commure Ambient.
 
 ## Where the Note Lands
 
-Commure Ambient writes into one of two Oracle Health documentation workflows. Which one is set for your site during setup.
+Commure Ambient writes into one of two Oracle Health documentation workflows. Which one your site uses is set during setup.
 
 | Workflow | What Commure Ambient writes |
 | :-- | :-- |
-| Dynamic Documentation | Each mapped note section fills its own document component. |
-| PowerNote | Each mapped note section posts as a result against the event code mapped to that section. The PowerNote template pulls in the latest result for each code. |
+| Dynamic Documentation | Each mapped note section fills a Dynamic Documentation component on the provider's note. |
+| PowerNote | Each mapped note section posts as a result against the event code mapped to that section. The PowerNote template pulls in the latest result for each code. PowerNote is supported for specific workflows; confirm yours with your Commure team. |
 
-Which note sections write back, and where each one lands, is set per template during setup. Commure reads your Dynamic Documentation templates to find the components that accept text, then maps your Commure Ambient template sections to them.
+### Dynamic Documentation Components
+
+Oracle Health supplies these standard Dynamic Documentation components:
+
+- Assessment and Plan
+- Chief Complaint
+- Hospital Course
+- History of Present Illness
+- Physical Examination
+- Patient Instructions
+- Review of Systems
+
+Your health system decides which components its providers use, and it can rename them or add generic Dynamic Documentation components. Commure reads your Dynamic Documentation templates to find the components that accept text, then maps each Commure Ambient template section to one of them, per site and per template. A section with no mapping stays in Commure Ambient and is not sent.
+
+### Who Can See the Draft Text
+
+- **Dynamic Documentation:** text is visible only within that encounter. For most components, only the provider who sent it can see it. Chief Complaint, Hospital Course and Patient Instructions are visible to anyone viewing the encounter.
+- **PowerNote:** content is visible to every user with access to the note.
 
 ## Sending Again to the Same Note
 
 What happens on a second send depends on the visit and the workflow:
 
-- **Dynamic Documentation, most visits:** the new text is added below the existing text in that section. Short plain-text components are the exception: a new send replaces them.
-- **Dynamic Documentation, inpatient census visits:** a new send replaces the section, so each section holds the current version of the note.
+- **Dynamic Documentation, clinic and ED visits:** the new text is added below the text already in that component.
+- **Dynamic Documentation, inpatient census visits:** a new send replaces the text Commure Ambient wrote earlier, so each section holds the latest recording for that day instead of stacking copies.
+- **Chief Complaint:** always replaced, because Oracle Health stores it as short plain text.
+- **A component that exists but returns no text:** replaced.
 - **PowerNote:** each send posts a new result, and the PowerNote template shows the latest one.
 
 <Tip>
   Do your editing in Commure Ambient, using the AI editing tools, and send to Oracle Health when the note is ready.
 </Tip>
 
-## Appointment Sources
+## Appointment and Patient Sources
 
-Commure Ambient can build the **Visits** list from three Oracle Health sources:
+| Care setting | Oracle Health source |
+| :-- | :-- |
+| Ambulatory | Scheduled appointments |
+| Inpatient / hospitalist | Patient lists (census) |
+| Emergency department | FirstNet tracking board |
+| Walk-ins | Patients assigned to the facility but not yet to a provider |
 
-- Scheduled clinic appointments
-- Inpatient census lists, enabled per site
-- The emergency department tracking board, enabled per provider
+Inpatient sites pull only the patient lists picked for them during setup. The emergency department board is turned on per provider.
 
 ## Linking Providers to Oracle Health Users
 
@@ -53,16 +85,29 @@ Providers are linked in two ways:
 1. **In bulk:** Commure uploads a roster with first name, last name, NPI, and optionally username.
 2. **On first send:** if a provider isn't linked yet, Commure Ambient looks them up by NPI the first time they send a note and saves the link.
 
+Each provider's NPI must be accurate and unique. Scheduled appointments are pulled per provider by NPI, so a provider with a missing NPI is skipped, and providers who share an NPI run into sync problems.
+
 <Note>
   If no match is found, the send fails with this message: "The provider for this note is not linked to a Cerner user account. Please contact support to link the provider." Contact support and we will link the provider.
 </Note>
 
 ## Getting Started
 
-1. Contact your Commure account team to start the integration intake.
-2. Commure sets up the API connection for your site and confirms which documentation workflow you use.
-3. Share a provider roster so Commure can link each provider to their Oracle Health user.
-4. Commure maps your Commure Ambient template sections to your Oracle Health components or event codes.
+There is no sign-in step for providers. Authentication runs between Commure and your Oracle Health instance.
+
+Your IT team:
+
+1. Submits a service request to Oracle to whitelist the integration's VPN addresses on your Millennium instance. This is usually the slowest step.
+2. Creates the system user account the integration runs under.
+3. Grants the Commure application access to each facility that will use Commure Ambient.
+
+Commure:
+
+1. Sets up the API connection for your site and tests it in your non-production domain first.
+2. Confirms which documentation workflow and patient lists you use.
+3. Links each provider to their Oracle Health user.
+4. Maps your Commure Ambient template sections to your Oracle Health components or event codes.
+5. Confirms at least one note end to end in PowerChart before go-live.
 
 <Tip>
   Questions about the Oracle Health integration? Reach out to us at [support@ambient.commure.com](mailto:support@ambient.commure.com).
