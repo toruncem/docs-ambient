@@ -73,6 +73,7 @@
               "ehr-integrations/eCW",
               "ehr-integrations/meditech-expanse-integration",
               "ehr-integrations/NextGen",
+              "ehr-integrations/oracle-health-cerner",
               "ehr-integrations/PracticeFusion",
               "ehr-integrations/Tebra",
               "ehr-integrations/TherapyNotes",
